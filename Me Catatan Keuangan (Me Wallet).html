@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="id" data-mode="light" data-color="emerald" data-font="sans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Me Catatan Keuangan</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.14);
+      --in-color: #059669;
+      --in-soft: #d1fae5;
+      --out-color: #e11d48;
+      --out-soft: #ffe4e6;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    [data-mode="dark"] {
+      --bg: #0b1120;
+      --surface: #131c2e;
+      --surface-2: #1c273d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #2a3954;
+      --in-color: #10b981;
+      --in-soft: rgba(16, 185, 129, 0.18);
+      --out-color: #fb7185;
+      --out-soft: rgba(244, 63, 94, 0.18);
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-color="emerald"] { --accent: #059669; --accent-soft: rgba(5, 150, 105, 0.14); }
+    [data-color="blue"]    { --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.14); }
+    [data-color="amber"]   { --accent: #d97706; --accent-soft: rgba(217, 119, 6, 0.14); }
+    [data-color="rose"]    { --accent: #e11d48; --accent-soft: rgba(225, 29, 72, 0.14); }
+    [data-color="slate"]   { --accent: #475569; --accent-soft: rgba(71, 85, 105, 0.16); }
+
+    [data-font="sans"]    { --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    [data-font="serif"]   { --font-stack: Georgia, Cambria, "Times New Roman", serif; }
+    [data-font="mono"]    { --font-stack: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    [data-font="rounded"] { --font-stack: "Trebuchet MS", "Nunito", "Segoe UI", sans-serif; }
+    [data-font="classic"] { --font-stack: "Palatino Linotype", "Book Antiqua", Palatino, serif; }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-stack);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+    .topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    nav.tabs {
+      max-width: 1080px;
+      margin: 10px auto 0;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      flex: 1 0 auto;
+      border: 1px solid transparent;
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    main.container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 16px 64px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 800; }
+    .card h3 { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 6px;
+      word-break: break-word;
+    }
+    .stat-in { color: var(--in-color); }
+    .stat-out { color: var(--out-color); }
+    .storage-note { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-danger {
+      background: var(--out-color);
+      border-color: var(--out-color);
+      color: #fff;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 70px; resize: vertical; }
+    .form-group { margin-bottom: 12px; }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .tx-list { display: flex; flex-direction: column; gap: 10px; }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      flex-wrap: wrap;
+    }
+    .tx-main { flex: 1 1 200px; min-width: 0; }
+    .tx-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-in { background: var(--in-soft); color: var(--in-color); }
+    .badge-out { background: var(--out-soft); color: var(--out-color); }
+    .badge-cat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    .tx-date { font-size: 11.5px; color: var(--muted); }
+    .tx-note { font-size: 13px; color: var(--text); word-break: break-word; }
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+    .tx-amount { font-size: 14.5px; font-weight: 800; white-space: nowrap; }
+    .amt-in { color: var(--in-color); }
+    .amt-out { color: var(--out-color); }
+
+    .cal-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 860px) {
+      .cal-layout {
+        grid-template-columns: 1.25fr 0.95fr;
+        align-items: start;
+      }
+    }
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .cal-dow {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+    .cal-cell {
+      min-height: 62px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cal-cell:hover { border-color: var(--accent); }
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+    .cal-cell.today {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .cal-cell.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+    .cal-day-num { font-size: 12.5px; font-weight: 700; }
+    .cal-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .dot-in, .dot-out {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      display: inline-block;
+    }
+    .dot-in { background: var(--in-color); }
+    .dot-out { background: var(--out-color); }
+
+    .selected-date-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .status-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .status-option {
+      padding: 9px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+    }
+    .status-option.active-in {
+      background: var(--in-soft);
+      border-color: var(--in-color);
+      color: var(--in-color);
+    }
+    .status-option.active-out {
+      background: var(--out-soft);
+      border-color: var(--out-color);
+      color: var(--out-color);
+    }
+
+    .note-textarea { min-height: 150px; line-height: 1.55; }
+    .note-list { display: flex; flex-direction: column; gap: 10px; }
+    .note-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+    }
+    .note-card:hover { border-color: var(--accent); }
+    .note-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .note-title { font-size: 14.5px; font-weight: 800; }
+    .note-meta { font-size: 11.5px; color: var(--muted); }
+    .note-body {
+      font-size: 13.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .note-card.expanded .note-body {
+      display: block;
+      -webkit-line-clamp: unset;
+      overflow: visible;
+    }
+    .note-hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .note-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+    .chart-wrap { width: 100%; overflow-x: auto; }
+    .chart-filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(15, 23, 42, 0.52);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .settings-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(330px, 88vw);
+      z-index: 80;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.2);
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .settings-drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+    .drawer-body { padding: 16px 18px 28px; overflow-y: auto; flex: 1; }
+    .drawer-section {
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-section:last-child { border-bottom: none; margin-bottom: 0; }
+    .color-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .swatch-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .swatch-btn.active {
+      border-color: var(--text);
+      box-shadow: 0 0 0 2px var(--surface) inset;
+    }
+
+    .deleted-log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+    .deleted-log-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+    }
+    .deleted-log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .deleted-log-time { color: var(--muted); font-size: 10.5px; margin-top: 4px; }
+
+    .petty-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      background: var(--bg);
+      overflow-y: auto;
+      padding-bottom: 60px;
+    }
+    .petty-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+    .petty-topbar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .petty-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .petty-title-wrap h1 { margin: 0; font-size: 17px; font-weight: 800; }
+    .petty-container { max-width: 1080px; margin: 0 auto; padding: 18px 16px; }
+    .petty-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 860px) {
+      .petty-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+      }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(15, 23, 42, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+    }
+    .confirm-summary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin: 12px 0 16px;
+      display: grid;
+      gap: 6px;
+    }
+    .confirm-row { display: flex; justify-content: space-between; gap: 10px; }
+    .confirm-row span:first-child { color: var(--muted); font-weight: 600; }
+    .confirm-row span:last-child { font-weight: 700; text-align: right; word-break: break-word; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 24px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+  </style>
+  <style id="print-export-styles">
+    @media print {
+      header.topbar,
+      nav.tabs,
+      .summary-grid,
+      .filter-bar,
+      #exportPdfBtn,
+      #tab-kalender,
+      #tab-catatan,
+      #tab-grafik,
+      #drawerBackdrop,
+      #settingsDrawer,
+      #pettyCashScreen,
+      #saveConfirmModal,
+      #deleteConfirmModal,
+      #toastBox,
+      .tx-right button {
+        display: none !important;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
+      main.container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      #tab-utama {
+        display: block !important;
+      }
+
+      .card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 12px !important;
+        margin: 0 !important;
+      }
+
+      .tx-item {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .badge, .badge-cat, .tx-note, .tx-date, .tx-amount, .amt-in, .amt-out {
+        color: #000000 !important;
+        background: transparent !important;
+        border-color: #94a3b8 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <line x1="2" y1="10" x2="22" y2="10" />
+          </svg>
+        </span>
+        <span>Me Catatan Keuangan</span>
+      </div>
+      <div class="row-actions">
+        <button id="openSettingsBtn" class="btn btn-sm" type="button" aria-label="Buka Setting">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.69.28 1.51 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          Setting
+        </button>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="utama" type="button">Utama</button>
+      <button class="tab-btn" data-tab="kalender" type="button">Kalender</button>
+      <button class="tab-btn" data-tab="catatan" type="button">Catatan</button>
+      <button class="tab-btn" data-tab="grafik" type="button">Grafik</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="tab-utama">
+      <div class="summary-grid">
+        <div class="stat-card">
+          <div class="stat-label">Modal / Saldo Akhir</div>
+          <div class="stat-value" id="statBalance">Rp 0</div>
+          <div class="storage-note" id="storageBadge">Memuat penyimpanan...</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Masuk (In)</div>
+          <div class="stat-value stat-in" id="statIn">Rp 0</div>
+          <div class="storage-note" id="countIn">0 transaksi</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Pengeluaran (Out)</div>
+          <div class="stat-value stat-out" id="statOut">Rp 0</div>
+          <div class="storage-note" id="countOut">0 transaksi</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <h2 style="margin:0;">Log History</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="historyCount" style="font-size:12px;color:var(--muted);font-weight:600;">0 data</span>
+            <button id="exportPdfBtn" class="btn btn-sm" type="button">Export PDF</button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <div>
+            <label class="field-label" for="filterStatus">Filter Status</label>
+            <select id="filterStatus">
+              <option value="all">Semua</option>
+              <option value="in">In</option>
+              <option value="out">Out</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="filterCategory">Filter Kategori</label>
+            <select id="filterCategory">
+              <option value="all">Semua</option>
+            </select>
+          </div>
+        </div>
+        <div id="historyList" class="tx-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-kalender" class="hidden">
+      <div class="cal-layout">
+        <div class="card">
+          <div class="cal-header">
+            <h2 id="calMonthTitle" style="margin:0;">Bulan Tahun</h2>
+            <div class="row-actions">
+              <button id="prevMonthBtn" class="btn btn-sm" type="button">Prev</button>
+              <button id="todayMonthBtn" class="btn btn-sm" type="button">Today</button>
+              <button id="nextMonthBtn" class="btn btn-sm" type="button">Next</button>
+            </div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div style="display:flex;gap:14px;margin-top:12px;font-size:11.5px;color:var(--muted);">
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span class="dot-in"></span> In (Masuk)</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;"><span class="dot-out"></span> Out (Keluar)</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2 style="margin-bottom:6px;">Input Transaksi</h2>
+            <div class="selected-date-pill" id="selectedDateLabel">Tanggal: -</div>
+            <form id="txForm">
+              <div class="form-group">
+                <label class="field-label" for="txDate">Tanggal</label>
+                <input id="txDate" type="date" required />
+              </div>
+              <div class="form-group">
+                <label class="field-label">Status</label>
+                <div class="status-toggle">
+                  <button type="button" class="status-option active-out" data-status-opt="out">Out (Kurangi Saldo)</button>
+                  <button type="button" class="status-option" data-status-opt="in">In (Tambah Saldo)</button>
+                </div>
+                <select id="txStatus" class="hidden" aria-hidden="true">
+                  <option value="out">out</option>
+                  <option value="in">in</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="txCategory">Kategori</label>
+                <select id="txCategory" required></select>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="txAmount">Nominal (Rp)</label>
+                <input id="txAmount" type="number" min="1" step="1" placeholder="Contoh: 150000" required />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="txNote">Catatan</label>
+                <textarea id="txNote" placeholder="Contoh: Belanja kebutuhan dapur..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Simpan Transaksi</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 id="dayTxTitle">Transaksi pada Tanggal Ini</h3>
+            <div id="dayTxList" class="tx-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-catatan" class="hidden">
+      <div class="card">
+        <h2 id="noteFormHeading">Tambah Catatan</h2>
+        <form id="noteForm">
+          <input type="hidden" id="editNoteId" value="" />
+          <div class="form-group">
+            <label class="field-label" for="noteTitle">Judul</label>
+            <input id="noteTitle" type="text" placeholder="Contoh: Rencana Anggaran Bulan Ini" required />
+          </div>
+          <div class="form-group">
+            <label class="field-label" for="noteBody">Catatan</label>
+            <textarea id="noteBody" class="note-textarea" placeholder="Tulis catatan lengkap di sini..." required></textarea>
+          </div>
+          <div class="row-actions">
+            <button id="saveNoteBtn" type="submit" class="btn btn-primary">Simpan Catatan</button>
+            <button id="cancelEditNoteBtn" type="button" class="btn hidden">Batal Edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <h2 style="margin:0;">Daftar Catatan</h2>
+          <span id="noteCount" style="font-size:12px;color:var(--muted);font-weight:600;">0 catatan</span>
+        </div>
+        <div id="notesList" class="note-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-grafik" class="hidden">
+      <div class="card">
+        <h2>Perbandingan In vs Out</h2>
+        <div id="inOutChartWrap" class="chart-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <h2 style="margin:0;">Perbandingan per Kategori</h2>
+          <div class="chart-filter-group">
+            <button type="button" class="chip-btn active" data-chart-mode="out">Pengeluaran (Out)</button>
+            <button type="button" class="chip-btn" data-chart-mode="in">Pemasukan (In)</button>
+          </div>
+        </div>
+        <div id="categoryChartWrap" class="chart-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="settingsDrawer" class="settings-drawer" aria-label="Menu Pengaturan">
+    <div class="drawer-head">
+      <h2>Setting</h2>
+      <button id="closeSettingsBtn" class="btn btn-sm" type="button">Tutup</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <label class="field-label" for="modeSelect">Mode Tampilan</label>
+        <select id="modeSelect">
+          <option value="light">Terang</option>
+          <option value="dark">Gelap</option>
+        </select>
+      </div>
+
+      <div class="drawer-section">
+        <label class="field-label">Pilihan Tema Warna</label>
+        <div class="color-swatches">
+          <button type="button" class="swatch-btn" data-color-pick="emerald" style="background:#059669;" title="Emerald"></button>
+          <button type="button" class="swatch-btn" data-color-pick="blue" style="background:#2563eb;" title="Blue"></button>
+          <button type="button" class="swatch-btn" data-color-pick="amber" style="background:#d97706;" title="Amber"></button>
+          <button type="button" class="swatch-btn" data-color-pick="rose" style="background:#e11d48;" title="Rose"></button>
+          <button type="button" class="swatch-btn" data-color-pick="slate" style="background:#475569;" title="Slate"></button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <label class="field-label" for="fontSelect">Pilihan Font</label>
+        <select id="fontSelect">
+          <option value="sans">Sans Modern</option>
+          <option value="serif">Serif Editorial</option>
+          <option value="mono">Monospace</option>
+          <option value="rounded">Rounded</option>
+          <option value="classic">Classic</option>
+        </select>
+      </div>
+
+      <div class="drawer-section">
+        <label class="field-label">Kas Kecil (Petty Cash)</label>
+        <button id="openPettyCashBtn" class="btn btn-primary" type="button" style="width:100%;">
+          Buka Halaman Kas Kecil
+        </button>
+        <div class="storage-note">Saldo terpisah, input manual, satu layar.</div>
+      </div>
+
+      <div class="drawer-section">
+        <label class="field-label">Backup &amp; Restore JSON</label>
+        <div class="row-actions" style="flex-direction:column;align-items:stretch;">
+          <button id="backupBtn" class="btn" type="button">Download Backup JSON</button>
+          <label class="btn" style="margin:0;cursor:pointer;">
+            Restore dari File JSON
+            <input id="restoreInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <div class="storage-note" id="drawerStorageNote">Status: -</div>
+      </div>
+
+      <div class="drawer-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <label class="field-label" style="margin:0;">History Log Dihapus</label>
+          <span id="deletedLogCount" style="font-size:11px;color:var(--muted);font-weight:700;">0 log</span>
+        </div>
+        <div style="margin-top:8px;">
+          <button id="clearDeletedLogsBtn" class="btn btn-danger btn-sm" type="button" style="width:100%;">
+            Hapus All Log Delete
+          </button>
+        </div>
+        <div id="deletedLogList" class="deleted-log-list"></div>
+      </div>
+    </div>
+  </aside>
+
+  <section id="pettyCashScreen" class="petty-screen hidden" aria-label="Kas Kecil">
+    <div class="petty-topbar">
+      <div class="petty-topbar-inner">
+        <div class="petty-title-wrap">
+          <h1>Kas Kecil (Petty Cash)</h1>
+          <span class="badge-pill">Terpisah dari Kas Utama</span>
+        </div>
+        <button id="closePettyCashBtn" class="btn btn-sm" type="button">Kembali / Tutup</button>
+      </div>
+    </div>
+
+    <div class="petty-container">
+      <div class="summary-grid">
+        <div class="stat-card">
+          <div class="stat-label">Saldo Kas Kecil</div>
+          <div class="stat-value" id="pettyBalance">Rp 0</div>
+          <div class="storage-note">Input manual terpisah</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Masuk / Top-Up</div>
+          <div class="stat-value stat-in" id="pettyTotalIn">Rp 0</div>
+          <div class="storage-note" id="pettyCountIn">0 transaksi</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Terpakai</div>
+          <div class="stat-value stat-out" id="pettyTotalOut">Rp 0</div>
+          <div class="storage-note" id="pettyCountOut">0 transaksi</div>
+        </div>
+      </div>
+
+      <div class="petty-grid">
+        <div class="card" style="margin-bottom:0;">
+          <h2>Input Transaksi Kas Kecil</h2>
+          <form id="pettyForm">
+            <div class="form-group">
+              <label class="field-label" for="pettyDate">Tanggal</label>
+              <input id="pettyDate" type="date" required />
+            </div>
+            <div class="form-group">
+              <label class="field-label">Jenis</label>
+              <div class="status-toggle">
+                <button type="button" class="status-option active-out" data-petty-type="out">Pakai / Keluar</button>
+                <button type="button" class="status-option" data-petty-type="in">Top-Up / Masuk</button>
+              </div>
+              <select id="pettyType" class="hidden" aria-hidden="true">
+                <option value="out">out</option>
+                <option value="in">in</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="pettyPurpose">Sumber / Keperluan</label>
+              <select id="pettyPurpose" required></select>
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="pettyAmount">Nominal (Rp)</label>
+              <input id="pettyAmount" type="number" min="1" step="1" placeholder="Contoh: 25000" required />
+            </div>
+            <div class="form-group">
+              <label class="field-label" for="pettyNote">Catatan</label>
+              <textarea id="pettyNote" placeholder="Contoh: Parkir, beli lakban, konsumsi..." style="min-height:64px;"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;">Simpan Kas Kecil</button>
+          </form>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <h2>Catatan Ringkas Kas Kecil</h2>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">
+            Pengingat batas float, sumber dana, atau jadwal opname kas kecil. Tersimpan otomatis.
+          </p>
+          <textarea id="pettyStickyNote" class="note-textarea" style="min-height:160px;" placeholder="Contoh: Float awal Rp 500.000 dari Kas Utama..."></textarea>
+          <div class="row-actions" style="margin-top:10px;">
+            <button id="savePettyNoteBtn" class="btn btn-primary btn-sm" type="button">Simpan Catatan</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <h2 style="margin:0;">Log History Kas Kecil</h2>
+          <div class="row-actions">
+            <select id="pettyFilterType" style="width:auto;padding:7px 10px;font-size:12.5px;">
+              <option value="all">Semua</option>
+              <option value="in">Masuk</option>
+              <option value="out">Keluar</option>
+            </select>
+            <span id="pettyLogCount" style="font-size:12px;color:var(--muted);font-weight:600;">0 data</span>
+          </div>
+        </div>
+        <div id="pettyLogList" class="tx-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="saveConfirmModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="margin:0 0 4px;font-size:16px;">Konfirmasi Simpan</h3>
+      <p style="margin:0;font-size:12.5px;color:var(--muted);">Periksa ringkasan data sebelum menyimpan:</p>
+      <div class="confirm-summary">
+        <div class="confirm-row"><span>Tanggal</span><span id="scDate">-</span></div>
+        <div class="confirm-row"><span>Status</span><span id="scStatus">-</span></div>
+        <div class="confirm-row"><span>Kategori</span><span id="scCategory">-</span></div>
+        <div class="confirm-row"><span>Nominal</span><span id="scAmount">-</span></div>
+        <div class="confirm-row"><span>Catatan</span><span id="scNote">-</span></div>
+      </div>
+      <div class="row-actions" style="justify-content:flex-end;">
+        <button id="saveCancelBtn" class="btn" type="button">Cancel</button>
+        <button id="saveConfirmYesBtn" class="btn btn-primary" type="button">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="deleteConfirmModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px;font-size:16px;">Konfirmasi Hapus</h3>
+      <p id="deleteConfirmText" style="margin:0 0 16px;font-size:13.5px;color:var(--muted);"></p>
+      <div class="row-actions" style="justify-content:flex-end;">
+        <button id="deleteCancelBtn" class="btn" type="button">Batal</button>
+        <button id="deleteConfirmYesBtn" class="btn btn-danger" type="button">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast hidden"></div>
+
+  <script>
+    (function () {
+      const DB_NAME = 'PengaturKeuanganDB';
+      const STORE_NAME = 'appState';
+      const STATE_KEY = 'main';
+      const LS_KEY = 'me_keuangan_fallback_v1';
+
+      const CATEGORIES = [
+        'Dapur',
+        'Entertaint',
+        'Pendidikan',
+        'Medis',
+        'Tabungan',
+        'THR/Bonus',
+        'Kendaraan',
+        'Kas Kecil',
+        'Lain-lain'
+      ];
+
+      const PETTY_PURPOSES = [
+        'Kas Utama',
+        'Reimburse',
+        'Saldo Awal',
+        'ATK',
+        'Konsumsi',
+        'Transport/Parkir',
+        'Lain-lain'
+      ];
+
+      const CATEGORY_COLORS = {
+        'Dapur': '#059669',
+        'Entertaint': '#8b5cf6',
+        'Pendidikan': '#2563eb',
+        'Medis': '#e11d48',
+        'Tabungan': '#0891b2',
+        'THR/Bonus': '#d97706',
+        'Kendaraan': '#475569',
+        'Kas Kecil': '#0d9488',
+        'Lain-lain': '#64748b'
+      };
+
+      const MONTH_NAMES = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const DOW_NAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function on(el, eventName, handler) {
+        if (el && typeof el.addEventListener === 'function') {
+          el.addEventListener(eventName, handler);
+        }
+      }
+
+      function todayISO() {
+        const d = new Date();
+        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      }
+
+      function dateOffsetISO(daysAgo) {
+        const d = new Date();
+        d.setDate(d.getDate() - daysAgo);
+        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      }
+
+      function formatRupiah(num) {
+        const val = Math.round(Number(num) || 0);
+        const abs = Math.abs(val).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return (val < 0 ? '-Rp ' : 'Rp ') + abs;
+      }
+
+      function formatDateID(iso) {
+        if (!iso || typeof iso !== 'string') return '-';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        const mIdx = parseInt(parts[1], 10) - 1;
+        return parseInt(parts[2], 10) + ' ' + (MONTH_NAMES[mIdx] || parts[1]) + ' ' + parts[0];
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function makeId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return window.crypto.randomUUID();
+        }
+        return 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function normalizeCategory(cat) {
+        const map = {
+          'dapur': 'Dapur',
+          'entertaint': 'Entertaint',
+          'pendidikan': 'Pendidikan',
+          'medis': 'Medis',
+          'tabungan': 'Tabungan',
+          'thr/bonus': 'THR/Bonus',
+          'kendaraan': 'Kendaraan',
+          'kas kecil': 'Kas Kecil',
+          'lain-lain': 'Lain-lain'
+        };
+        const raw = String(cat || '').trim();
+        if (CATEGORIES.indexOf(raw) !== -1) return raw;
+        return map[raw.toLowerCase()] || 'Lain-lain';
+      }
+
+      function normalizePettyPurpose(val) {
+        const raw = String(val || '').trim();
+        if (PETTY_PURPOSES.indexOf(raw) !== -1) return raw;
+        return 'Lain-lain';
+      }
+
+      function createDefaultState() {
+        const t = todayISO();
+        const now = new Date().toISOString();
+        return {
+          mode: 'light',
+          color: 'emerald',
+          font: 'sans',
+          transactions: [
+            { id: 'sample-1', date: dateOffsetISO(8), status: 'in',  category: 'THR/Bonus',  amount: 3500000, note: 'Bonus pencapaian kerja bulan ini', createdAt: now },
+            { id: 'sample-2', date: dateOffsetISO(5), status: 'in',  category: 'Tabungan',   amount: 1500000, note: 'Alokasi modal bulanan', createdAt: now },
+            { id: 'sample-3', date: dateOffsetISO(3), status: 'out', category: 'Dapur',      amount: 420000,  note: 'Belanja kebutuhan dapur', createdAt: now },
+            { id: 'sample-4', date: dateOffsetISO(2), status: 'out', category: 'Kendaraan',  amount: 250000,  note: 'Bensin dan servis ringan', createdAt: now },
+            { id: 'sample-5', date: dateOffsetISO(1), status: 'out', category: 'Entertaint', amount: 185000,  note: 'Makan malam akhir pekan', createdAt: now },
+            { id: 'sample-6', date: t,                status: 'out', category: 'Medis',      amount: 120000,  note: 'Vitamin rumah tangga', createdAt: now }
+          ],
+          notes: [],
+          deletedLogs: [],
+          pettyCash: {
+            note: '',
+            logs: []
+          }
+        };
+      }
+
+      function normalizeState(raw) {
+        const def = createDefaultState();
+        const src = raw && typeof raw === 'object' ? raw : {};
+        const allowedColors = ['emerald', 'blue', 'amber', 'rose', 'slate'];
+        const allowedFonts = ['sans', 'serif', 'mono', 'rounded', 'classic'];
+        const txs = Array.isArray(src.transactions) ? src.transactions : def.transactions;
+        const notesRaw = Array.isArray(src.notes) ? src.notes : [];
+        const deletedRaw = Array.isArray(src.deletedLogs) ? src.deletedLogs : [];
+        const pettySrc = src.pettyCash && typeof src.pettyCash === 'object' ? src.pettyCash : {};
+        const pettyLogsRaw = Array.isArray(pettySrc.logs) ? pettySrc.logs : [];
+
+        return {
+          mode: src.mode === 'dark' ? 'dark' : 'light',
+          color: allowedColors.indexOf(src.color) !== -1 ? src.color : 'emerald',
+          font: allowedFonts.indexOf(src.font) !== -1 ? src.font : 'sans',
+          transactions: txs
+            .filter(function (item) { return item && typeof item === 'object'; })
+            .map(function (item) {
+              return {
+                id: String(item.id || makeId()),
+                date: /^\d{4}-\d{2}-\d{2}$/.test(String(item.date || '')) ? String(item.date) : todayISO(),
+                status: item.status === 'in' ? 'in' : 'out',
+                category: normalizeCategory(item.category),
+                amount: Math.max(0, Number(item.amount) || 0),
+                note: String(item.note || ''),
+                createdAt: String(item.createdAt || new Date().toISOString())
+              };
+            }),
+          notes: notesRaw
+            .filter(function (n) { return n && typeof n === 'object'; })
+            .map(function (n) {
+              return {
+                id: String(n.id || makeId()),
+                title: String(n.title || 'Tanpa Judul'),
+                body: String(n.body || ''),
+                date: /^\d{4}-\d{2}-\d{2}$/.test(String(n.date || '')) ? String(n.date) : todayISO(),
+                createdAt: String(n.createdAt || new Date().toISOString()),
+                updatedAt: String(n.updatedAt || n.createdAt || new Date().toISOString())
+              };
+            }),
+          deletedLogs: deletedRaw
+            .filter(function (d) { return d && typeof d === 'object'; })
+            .map(function (d) {
+              return {
+                id: String(d.id || makeId()),
+                date: /^\d{4}-\d{2}-\d{2}$/.test(String(d.date || '')) ? String(d.date) : todayISO(),
+                status: d.status === 'in' ? 'in' : 'out',
+                category: normalizeCategory(d.category),
+                amount: Math.max(0, Number(d.amount) || 0),
+                note: String(d.note || ''),
+                createdAt: String(d.createdAt || new Date().toISOString()),
+                deletedAt: String(d.deletedAt || new Date().toISOString())
+              };
+            }),
+          pettyCash: {
+            note: String(pettySrc.note || ''),
+            logs: pettyLogsRaw
+              .filter(function (item) { return item && typeof item === 'object'; })
+              .map(function (item) {
+                return {
+                  id: String(item.id || makeId()),
+                  date: /^\d{4}-\d{2}-\d{2}$/.test(String(item.date || '')) ? String(item.date) : todayISO(),
+                  status: item.status === 'in' ? 'in' : 'out',
+                  purpose: normalizePettyPurpose(item.purpose),
+                  amount: Math.max(0, Number(item.amount) || 0),
+                  note: String(item.note || ''),
+                  createdAt: String(item.createdAt || new Date().toISOString())
+                };
+              })
+          }
+        };
+      }
+
+      let state = createDefaultState();
+      let selectedDate = todayISO();
+      let calCursor = new Date();
+      let chartCatMode = 'out';
+      let pendingDeleteId = null;
+      let pendingDeleteType = 'transaction';
+      let pendingSaveTx = null;
+      let pendingSavePetty = null;
+      let dbRef = null;
+      let usingIDB = false;
+      let toastTimer = null;
+
+      function openDB() {
+        return new Promise(function (resolve, reject) {
+          if (!('indexedDB' in window)) return reject(new Error('No IndexedDB'));
+          try {
+            const req = window.indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = function () {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME);
+              }
+            };
+            req.onsuccess = function () {
+              dbRef = req.result;
+              resolve(dbRef);
+            };
+            req.onerror = function () {
+              reject(req.error || new Error('IndexedDB error'));
+            };
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function idbGet() {
+        return new Promise(function (resolve, reject) {
+          if (!dbRef) return resolve(null);
+          try {
+            const tx = dbRef.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
+            req.onsuccess = function () { resolve(req.result || null); };
+            req.onerror = function () { reject(req.error); };
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function idbSet(value) {
+        return new Promise(function (resolve, reject) {
+          if (!dbRef) return resolve(false);
+          try {
+            const tx = dbRef.transaction(STORE_NAME, 'readwrite');
+            const req = tx.objectStore(STORE_NAME).put(value, STATE_KEY);
+            req.onsuccess = function () { resolve(true); };
+            req.onerror = function () { reject(req.error); };
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function loadState() {
+        const badge = $('storageBadge');
+        const note = $('drawerStorageNote');
+        try {
+          await openDB();
+          usingIDB = true;
+          const data = await idbGet();
+          if (data) {
+            state = normalizeState(data);
+          } else {
+            const lsRaw = localStorage.getItem(LS_KEY);
+            state = lsRaw ? normalizeState(JSON.parse(lsRaw)) : createDefaultState();
+            await idbSet(state);
+          }
+          if (badge) badge.textContent = 'IndexedDB Aktif';
+          if (note) note.textContent = 'Status: IndexedDB Aktif';
+        } catch (err) {
+          usingIDB = false;
+          try {
+            const lsRaw = localStorage.getItem(LS_KEY);
+            if (lsRaw) state = normalizeState(JSON.parse(lsRaw));
+          } catch (e2) {}
+          if (badge) badge.textContent = 'localStorage (Fallback)';
+          if (note) note.textContent = 'Status: localStorage (Fallback)';
+        }
+      }
+
+      async function saveState() {
+        state = normalizeState(state);
+        try {
+          if (usingIDB && dbRef) await idbSet(state);
+        } catch (err) {}
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify(state));
+        } catch (err) {}
+      }
+
+      function showToast(msg) {
+        const el = $('toastBox');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2400);
+      }
+
+      function applySettings() {
+        document.documentElement.setAttribute('data-mode', state.mode);
+        document.documentElement.setAttribute('data-color', state.color);
+        document.documentElement.setAttribute('data-font', state.font);
+        const modeSel = $('modeSelect');
+        const fontSel = $('fontSelect');
+        if (modeSel) modeSel.value = state.mode;
+        if (fontSel) fontSel.value = state.font;
+        document.querySelectorAll('[data-color-pick]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-color-pick') === state.color);
+        });
+      }
+
+      function openDrawer() {
+        const bd = $('drawerBackdrop');
+        const dr = $('settingsDrawer');
+        if (bd) bd.classList.add('open');
+        if (dr) dr.classList.add('open');
+      }
+
+      function closeDrawer() {
+        const bd = $('drawerBackdrop');
+        const dr = $('settingsDrawer');
+        if (bd) bd.classList.remove('open');
+        if (dr) dr.classList.remove('open');
+      }
+
+      function populateCategories() {
+        const filterSel = $('filterCategory');
+        const inputSel = $('txCategory');
+        const pettyPurposeSel = $('pettyPurpose');
+        if (filterSel) {
+          filterSel.innerHTML = '<option value="all">Semua</option>' +
+            CATEGORIES.map(function (c) { return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>'; }).join('');
+        }
+        if (inputSel) {
+          inputSel.innerHTML = CATEGORIES.map(function (c) { return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>'; }).join('');
+        }
+        if (pettyPurposeSel) {
+          pettyPurposeSel.innerHTML = PETTY_PURPOSES.map(function (p) { return '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>'; }).join('');
+        }
+      }
+
+      function renderTransactionItem(tx) {
+        const isIn = tx.status === 'in';
+        return '<div class="tx-item">' +
+          '<div class="tx-main">' +
+            '<div class="tx-badges">' +
+              '<span class="badge ' + (isIn ? 'badge-in' : 'badge-out') + '">' + (isIn ? 'In' : 'Out') + '</span>' +
+              '<span class="badge badge-cat">' + escapeHtml(tx.category) + '</span>' +
+              '<span class="tx-date">' + formatDateID(tx.date) + '</span>' +
+            '</div>' +
+            '<div class="tx-note">' + escapeHtml(tx.note || '(Tanpa catatan)') + '</div>' +
+          '</div>' +
+          '<div class="tx-right">' +
+            '<span class="tx-amount ' + (isIn ? 'amt-in' : 'amt-out') + '">' + (isIn ? '+' : '-') + ' ' + formatRupiah(tx.amount) + '</span>' +
+            '<button class="btn btn-sm btn-danger" type="button" data-del-id="' + escapeHtml(tx.id) + '">Hapus</button>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function bindDeleteButtons(container) {
+        if (!container) return;
+        container.querySelectorAll('[data-del-id]').forEach(function (btn) {
+          on(btn, 'click', function () {
+            const id = btn.getAttribute('data-del-id');
+            const tx = state.transactions.find(function (x) { return x.id === id; });
+            if (!tx) return;
+            pendingDeleteId = id;
+            pendingDeleteType = 'transaction';
+            const txt = $('deleteConfirmText');
+            const modal = $('deleteConfirmModal');
+            if (txt) {
+              txt.textContent = 'Hapus transaksi ' + (tx.status === 'in' ? 'In' : 'Out') + ' "' + tx.category + '" sebesar ' + formatRupiah(tx.amount) + '? (Akan masuk ke History Log Dihapus)';
+            }
+            if (modal) modal.classList.remove('hidden');
+          });
+        });
+      }
+
+      function renderDashboard() {
+        let totalIn = 0;
+        let totalOut = 0;
+        let cIn = 0;
+        let cOut = 0;
+
+        state.transactions.forEach(function (tx) {
+          if (tx.status === 'in') { totalIn += tx.amount; cIn++; }
+          else { totalOut += tx.amount; cOut++; }
+        });
+
+        const balance = totalIn - totalOut;
+        const balEl = $('statBalance');
+        if (balEl) {
+          balEl.textContent = formatRupiah(balance);
+          balEl.className = 'stat-value ' + (balance >= 0 ? 'stat-in' : 'stat-out');
+        }
+        if ($('statIn')) $('statIn').textContent = formatRupiah(totalIn);
+        if ($('statOut')) $('statOut').textContent = formatRupiah(totalOut);
+        if ($('countIn')) $('countIn').textContent = cIn + ' transaksi';
+        if ($('countOut')) $('countOut').textContent = cOut + ' transaksi';
+
+        const fStatus = $('filterStatus') ? $('filterStatus').value : 'all';
+        const fCat = $('filterCategory') ? $('filterCategory').value : 'all';
+
+        const filtered = state.transactions
+          .filter(function (tx) { return (fStatus === 'all' || tx.status === fStatus) && (fCat === 'all' || tx.category === fCat); })
+          .slice()
+          .sort(function (a, b) {
+            if (b.date !== a.date) return b.date.localeCompare(a.date);
+            return b.createdAt.localeCompare(a.createdAt);
+          });
+
+        if ($('historyCount')) $('historyCount').textContent = filtered.length + ' data';
+        const listEl = $('historyList');
+        if (!listEl) return;
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty-state">Tidak ada transaksi yang cocok dengan filter ini.</div>';
+          return;
+        }
+        listEl.innerHTML = filtered.map(renderTransactionItem).join('');
+        bindDeleteButtons(listEl);
+      }
+
+      function renderCalendar() {
+        const year = calCursor.getFullYear();
+        const month = calCursor.getMonth();
+        if ($('calMonthTitle')) $('calMonthTitle').textContent = MONTH_NAMES[month] + ' ' + year;
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const today = todayISO();
+
+        const mapByDate = {};
+        state.transactions.forEach(function (tx) {
+          if (!mapByDate[tx.date]) mapByDate[tx.date] = { in: 0, out: 0 };
+          mapByDate[tx.date][tx.status]++;
+        });
+
+        let html = DOW_NAMES.map(function (d) { return '<div class="cal-dow">' + d + '</div>'; }).join('');
+        for (let i = 0; i < firstDay; i++) {
+          html += '<div class="cal-cell empty"></div>';
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+          const info = mapByDate[iso];
+          const cls = ['cal-cell'];
+          if (iso === today) cls.push('today');
+          if (iso === selectedDate) cls.push('selected');
+          html += '<div class="' + cls.join(' ') + '" data-cal-date="' + iso + '">' +
+            '<div class="cal-day-num">' + d + '</div>' +
+            '<div class="cal-dots">' +
+              (info && info.in ? '<span class="dot-in" title="In"></span>' : '') +
+              (info && info.out ? '<span class="dot-out" title="Out"></span>' : '') +
+            '</div>' +
+          '</div>';
+        }
+
+        const grid = $('calGrid');
+        if (grid) {
+          grid.innerHTML = html;
+          grid.querySelectorAll('[data-cal-date]').forEach(function (cell) {
+            on(cell, 'click', function () {
+              selectedDate = cell.getAttribute('data-cal-date');
+              if ($('txDate')) $('txDate').value = selectedDate;
+              renderCalendar();
+            });
+          });
+        }
+
+        if ($('txDate')) $('txDate').value = selectedDate;
+        if ($('selectedDateLabel')) $('selectedDateLabel').textContent = 'Tanggal: ' + formatDateID(selectedDate);
+        if ($('dayTxTitle')) $('dayTxTitle').textContent = 'Transaksi (' + formatDateID(selectedDate) + ')';
+
+        const dayTxs = state.transactions
+          .filter(function (tx) { return tx.date === selectedDate; })
+          .slice()
+          .sort(function (a, b) { return b.createdAt.localeCompare(a.createdAt); });
+
+        const dayListEl = $('dayTxList');
+        if (!dayListEl) return;
+        if (!dayTxs.length) {
+          dayListEl.innerHTML = '<div class="empty-state">Belum ada transaksi pada tanggal ini.</div>';
+        } else {
+          dayListEl.innerHTML = dayTxs.map(renderTransactionItem).join('');
+          bindDeleteButtons(dayListEl);
+        }
+      }
+
+      function renderCharts() {
+        const totalIn = state.transactions.filter(function (t) { return t.status === 'in'; }).reduce(function (s, t) { return s + t.amount; }, 0);
+        const totalOut = state.transactions.filter(function (t) { return t.status === 'out'; }).reduce(function (s, t) { return s + t.amount; }, 0);
+        const grand = totalIn + totalOut;
+        const maxIO = Math.max(totalIn, totalOut, 1);
+
+        const inPct = grand ? Math.round((totalIn / grand) * 100) : 0;
+        const outPct = grand ? Math.round((totalOut / grand) * 100) : 0;
+
+        const barAreaW = 270;
+        const inW = Math.round((totalIn / maxIO) * barAreaW);
+        const outW = Math.round((totalOut / maxIO) * barAreaW);
+
+        const ioWrap = $('inOutChartWrap');
+        if (ioWrap) {
+          ioWrap.innerHTML = '<svg width="100%" viewBox="0 0 600 132" style="max-width:600px;display:block;">' +
+            '<text x="8" y="34" fill="var(--text)" font-size="13" font-weight="700">Masuk (In)</text>' +
+            '<rect x="115" y="16" width="' + barAreaW + '" height="28" rx="8" fill="var(--surface-2)" />' +
+            '<rect x="115" y="16" width="' + Math.max(inW, totalIn > 0 ? 6 : 0) + '" height="28" rx="8" fill="var(--in-color)" />' +
+            '<text x="398" y="35" fill="var(--in-color)" font-size="12.5" font-weight="800">' + formatRupiah(totalIn) + ' (' + inPct + '%)</text>' +
+            '<text x="8" y="92" fill="var(--text)" font-size="13" font-weight="700">Keluar (Out)</text>' +
+            '<rect x="115" y="74" width="' + barAreaW + '" height="28" rx="8" fill="var(--surface-2)" />' +
+            '<rect x="115" y="74" width="' + Math.max(outW, totalOut > 0 ? 6 : 0) + '" height="28" rx="8" fill="var(--out-color)" />' +
+            '<text x="398" y="93" fill="var(--out-color)" font-size="12.5" font-weight="800">' + formatRupiah(totalOut) + ' (' + outPct + '%)</text>' +
+          '</svg>';
+        }
+
+        const filteredCatTxs = state.transactions.filter(function (t) { return t.status === chartCatMode; });
+        const catTotals = CATEGORIES.map(function (cat) {
+          return {
+            category: cat,
+            color: CATEGORY_COLORS[cat] || '#64748b',
+            value: filteredCatTxs.filter(function (t) { return t.category === cat; }).reduce(function (s, t) { return s + t.amount; }, 0)
+          };
+        });
+
+        const catGrand = catTotals.reduce(function (s, c) { return s + c.value; }, 0);
+        const maxCat = Math.max.apply(null, catTotals.map(function (c) { return c.value; }).concat([1]));
+        const rowH = 44;
+        const svgH = catTotals.length * rowH + 16;
+
+        const rowsSvg = catTotals.map(function (c, idx) {
+          const y = 14 + idx * rowH;
+          const bw = Math.round((c.value / maxCat) * barAreaW);
+          const pct = catGrand ? Math.round((c.value / catGrand) * 100) : 0;
+          return '<text x="8" y="' + (y + 19) + '" fill="var(--text)" font-size="12.5" font-weight="700">' + escapeHtml(c.category) + '</text>' +
+            '<rect x="115" y="' + (y + 2) + '" width="' + barAreaW + '" height="24" rx="7" fill="var(--surface-2)" />' +
+            '<rect x="115" y="' + (y + 2) + '" width="' + Math.max(bw, c.value > 0 ? 5 : 0) + '" height="24" rx="7" fill="' + c.color + '" />' +
+            '<text x="398" y="' + (y + 19) + '" fill="var(--text)" font-size="12" font-weight="700">' + formatRupiah(c.value) + ' (' + pct + '%)</text>';
+        }).join('');
+
+        const catWrap = $('categoryChartWrap');
+        if (catWrap) {
+          catWrap.innerHTML = '<svg width="100%" viewBox="0 0 600 ' + svgH + '" style="max-width:600px;display:block;">' + rowsSvg + '</svg>';
+        }
+      }
+
+      function resetNoteForm() {
+        if ($('editNoteId')) $('editNoteId').value = '';
+        if ($('noteTitle')) $('noteTitle').value = '';
+        if ($('noteBody')) $('noteBody').value = '';
+        if ($('noteFormHeading')) $('noteFormHeading').textContent = 'Tambah Catatan';
+        if ($('saveNoteBtn')) $('saveNoteBtn').textContent = 'Simpan Catatan';
+        if ($('cancelEditNoteBtn')) $('cancelEditNoteBtn').classList.add('hidden');
+      }
+
+      function renderNotes() {
+        const listEl = $('notesList');
+        const countEl = $('noteCount');
+        const notes = state.notes
+          .slice()
+          .sort(function (a, b) { return (b.updatedAt || b.createdAt).localeCompare(a.updatedAt || a.createdAt); });
+
+        if (countEl) countEl.textContent = notes.length + ' catatan';
+        if (!listEl) return;
+
+        if (!notes.length) {
+          listEl.innerHTML = '<div class="empty-state">Belum ada catatan tersimpan.</div>';
+          return;
+        }
+
+        listEl.innerHTML = notes.map(function (n) {
+          return '<div class="note-card" data-note-card="' + escapeHtml(n.id) + '">' +
+            '<div class="note-card-head">' +
+              '<div class="note-title">' + escapeHtml(n.title) + '</div>' +
+              '<div class="note-meta">' + formatDateID(n.date) + '</div>' +
+            '</div>' +
+            '<div class="note-body">' + escapeHtml(n.body) + '</div>' +
+            '<div class="note-hint">Klik untuk lihat / tutup isi lengkap</div>' +
+            '<div class="note-actions">' +
+              '<button type="button" class="btn btn-sm" data-edit-note="' + escapeHtml(n.id) + '">Edit</button>' +
+              '<button type="button" class="btn btn-sm btn-danger" data-del-note="' + escapeHtml(n.id) + '">Hapus</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        listEl.querySelectorAll('[data-note-card]').forEach(function (card) {
+          on(card, 'click', function (e) {
+            if (e.target.closest('button')) return;
+            card.classList.toggle('expanded');
+          });
+        });
+
+        listEl.querySelectorAll('[data-edit-note]').forEach(function (btn) {
+          on(btn, 'click', function (e) {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-edit-note');
+            const note = state.notes.find(function (x) { return x.id === id; });
+            if (!note) return;
+            if ($('editNoteId')) $('editNoteId').value = note.id;
+            if ($('noteTitle')) $('noteTitle').value = note.title;
+            if ($('noteBody')) $('noteBody').value = note.body;
+            if ($('noteFormHeading')) $('noteFormHeading').textContent = 'Edit Catatan';
+            if ($('saveNoteBtn')) $('saveNoteBtn').textContent = 'Update Catatan';
+            if ($('cancelEditNoteBtn')) $('cancelEditNoteBtn').classList.remove('hidden');
+            if ($('noteTitle')) $('noteTitle').focus();
+          });
+        });
+
+        listEl.querySelectorAll('[data-del-note]').forEach(function (btn) {
+          on(btn, 'click', function (e) {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-del-note');
+            const note = state.notes.find(function (x) { return x.id === id; });
+            if (!note) return;
+            pendingDeleteId = id;
+            pendingDeleteType = 'note';
+            if ($('deleteConfirmText')) $('deleteConfirmText').textContent = 'Hapus catatan "' + note.title + '"?';
+            if ($('deleteConfirmModal')) $('deleteConfirmModal').classList.remove('hidden');
+          });
+        });
+      }
+
+      function renderDeletedLogs() {
+        const listEl = $('deletedLogList');
+        const countEl = $('deletedLogCount');
+        const clearBtn = $('clearDeletedLogsBtn');
+        const logs = state.deletedLogs
+          .slice()
+          .sort(function (a, b) { return (b.deletedAt || '').localeCompare(a.deletedAt || ''); });
+
+        if (countEl) countEl.textContent = logs.length + ' log';
+        if (clearBtn) {
+          clearBtn.disabled = logs.length === 0;
+          clearBtn.style.opacity = logs.length === 0 ? '0.5' : '1';
+        }
+        if (!listEl) return;
+
+        if (!logs.length) {
+          listEl.innerHTML = '<div class="empty-state" style="padding:14px 10px;font-size:12px;">Belum ada log yang dihapus.</div>';
+          return;
+        }
+
+        listEl.innerHTML = logs.map(function (d) {
+          const isIn = d.status === 'in';
+          const delTime = d.deletedAt ? new Date(d.deletedAt).toLocaleString('id-ID') : '-';
+          return '<div class="deleted-log-item">' +
+            '<div class="deleted-log-top">' +
+              '<div><span class="badge ' + (isIn ? 'badge-in' : 'badge-out') + '">' + (isIn ? 'In' : 'Out') + '</span> ' +
+              '<span class="badge badge-cat">' + escapeHtml(d.category) + '</span></div>' +
+              '<strong class="' + (isIn ? 'amt-in' : 'amt-out') + '">' + (isIn ? '+' : '-') + ' ' + formatRupiah(d.amount) + '</strong>' +
+            '</div>' +
+            '<div>' + escapeHtml(d.note || '(Tanpa catatan)') + '</div>' +
+            '<div class="deleted-log-time">Tgl: ' + formatDateID(d.date) + ' • Dihapus: ' + escapeHtml(delTime) + '</div>' +
+            '<div style="margin-top:6px;"><button type="button" class="btn btn-sm" data-restore-log="' + escapeHtml(d.id) + '">Pulihkan</button></div>' +
+          '</div>';
+        }).join('');
+
+        listEl.querySelectorAll('[data-restore-log]').forEach(function (btn) {
+          on(btn, 'click', async function () {
+            const id = btn.getAttribute('data-restore-log');
+            const idx = state.deletedLogs.findIndex(function (x) { return x.id === id; });
+            if (idx === -1) return;
+            const log = state.deletedLogs[idx];
+            state.deletedLogs.splice(idx, 1);
+            state.transactions.unshift({
+              id: log.id,
+              date: log.date,
+              status: log.status,
+              category: log.category,
+              amount: log.amount,
+              note: log.note,
+              createdAt: log.createdAt || new Date().toISOString()
+            });
+            await saveState();
+            renderAll();
+            showToast('Transaksi berhasil dipulihkan.');
+          });
+        });
+      }
+
+      function setPettyType(typeVal) {
+        if ($('pettyType')) $('pettyType').value = typeVal;
+        document.querySelectorAll('[data-petty-type]').forEach(function (btn) {
+          const t = btn.getAttribute('data-petty-type');
+          btn.classList.remove('active-in', 'active-out');
+          if (t === typeVal) btn.classList.add(typeVal === 'in' ? 'active-in' : 'active-out');
+        });
+      }
+
+      function renderPettyCash() {
+        const petty = state.pettyCash || { note: '', logs: [] };
+        let totalIn = 0;
+        let totalOut = 0;
+        let cIn = 0;
+        let cOut = 0;
+
+        petty.logs.forEach(function (item) {
+          if (item.status === 'in') { totalIn += item.amount; cIn++; }
+          else { totalOut += item.amount; cOut++; }
+        });
+
+        const balance = totalIn - totalOut;
+        const balEl = $('pettyBalance');
+        if (balEl) {
+          balEl.textContent = formatRupiah(balance);
+          balEl.className = 'stat-value ' + (balance >= 0 ? 'stat-in' : 'stat-out');
+        }
+        if ($('pettyTotalIn')) $('pettyTotalIn').textContent = formatRupiah(totalIn);
+        if ($('pettyTotalOut')) $('pettyTotalOut').textContent = formatRupiah(totalOut);
+        if ($('pettyCountIn')) $('pettyCountIn').textContent = cIn + ' transaksi';
+        if ($('pettyCountOut')) $('pettyCountOut').textContent = cOut + ' transaksi';
+
+        const stickyEl = $('pettyStickyNote');
+        if (stickyEl && document.activeElement !== stickyEl) {
+          stickyEl.value = petty.note || '';
+        }
+
+        const filterType = $('pettyFilterType') ? $('pettyFilterType').value : 'all';
+        const filtered = petty.logs
+          .filter(function (item) { return filterType === 'all' || item.status === filterType; })
+          .slice()
+          .sort(function (a, b) {
+            if (b.date !== a.date) return b.date.localeCompare(a.date);
+            return b.createdAt.localeCompare(a.createdAt);
+          });
+
+        if ($('pettyLogCount')) $('pettyLogCount').textContent = filtered.length + ' data';
+        const listEl = $('pettyLogList');
+        if (!listEl) return;
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty-state">Belum ada log kas kecil.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (item) {
+          const isIn = item.status === 'in';
+          return '<div class="tx-item">' +
+            '<div class="tx-main">' +
+              '<div class="tx-badges">' +
+                '<span class="badge ' + (isIn ? 'badge-in' : 'badge-out') + '">' + (isIn ? 'Masuk' : 'Keluar') + '</span>' +
+                '<span class="badge badge-cat">' + escapeHtml(item.purpose) + '</span>' +
+                '<span class="tx-date">' + formatDateID(item.date) + '</span>' +
+              '</div>' +
+              '<div class="tx-note">' + escapeHtml(item.note || '(Tanpa catatan)') + '</div>' +
+            '</div>' +
+            '<div class="tx-right">' +
+              '<span class="tx-amount ' + (isIn ? 'amt-in' : 'amt-out') + '">' + (isIn ? '+' : '-') + ' ' + formatRupiah(item.amount) + '</span>' +
+              '<button class="btn btn-sm btn-danger" type="button" data-del-petty="' + escapeHtml(item.id) + '">Hapus</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        listEl.querySelectorAll('[data-del-petty]').forEach(function (btn) {
+          on(btn, 'click', function () {
+            const id = btn.getAttribute('data-del-petty');
+            const item = petty.logs.find(function (x) { return x.id === id; });
+            if (!item) return;
+            pendingDeleteId = id;
+            pendingDeleteType = 'petty';
+            if ($('deleteConfirmText')) {
+              $('deleteConfirmText').textContent = 'Hapus permanen log kas kecil "' + item.purpose + '" sebesar ' + formatRupiah(item.amount) + '?';
+            }
+            if ($('deleteConfirmModal')) $('deleteConfirmModal').classList.remove('hidden');
+          });
+        });
+      }
+
+      function renderAll() {
+        renderDashboard();
+        renderCalendar();
+        renderNotes();
+        renderCharts();
+        renderDeletedLogs();
+        renderPettyCash();
+      }
+
+      function setFormStatus(statusVal) {
+        if ($('txStatus')) $('txStatus').value = statusVal;
+        document.querySelectorAll('[data-status-opt]').forEach(function (btn) {
+          const s = btn.getAttribute('data-status-opt');
+          btn.classList.remove('active-in', 'active-out');
+          if (s === statusVal) btn.classList.add(statusVal === 'in' ? 'active-in' : 'active-out');
+        });
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          on(btn, 'click', function () {
+            document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            const target = btn.getAttribute('data-tab');
+            ['utama', 'kalender', 'catatan', 'grafik'].forEach(function (name) {
+              const sec = $('tab-' + name);
+              if (sec) sec.classList.toggle('hidden', name !== target);
+            });
+            if (target === 'grafik') renderCharts();
+            if (target === 'kalender') renderCalendar();
+            if (target === 'catatan') renderNotes();
+          });
+        });
+
+        on($('openSettingsBtn'), 'click', openDrawer);
+        on($('closeSettingsBtn'), 'click', closeDrawer);
+        on($('drawerBackdrop'), 'click', closeDrawer);
+
+        on($('modeSelect'), 'change', function (e) {
+          state.mode = e.target.value === 'dark' ? 'dark' : 'light';
+          applySettings();
+          saveState();
+        });
+
+        document.querySelectorAll('[data-color-pick]').forEach(function (btn) {
+          on(btn, 'click', function () {
+            state.color = btn.getAttribute('data-color-pick');
+            applySettings();
+            saveState();
+          });
+        });
+
+        on($('fontSelect'), 'change', function (e) {
+          state.font = e.target.value;
+          applySettings();
+          saveState();
+        });
+
+        on($('openPettyCashBtn'), 'click', function () {
+          closeDrawer();
+          if ($('pettyDate')) $('pettyDate').value = todayISO();
+          renderPettyCash();
+          if ($('pettyCashScreen')) $('pettyCashScreen').classList.remove('hidden');
+        });
+
+        on($('closePettyCashBtn'), 'click', function () {
+          if ($('pettyCashScreen')) $('pettyCashScreen').classList.add('hidden');
+        });
+
+        on($('filterStatus'), 'change', renderDashboard);
+        on($('filterCategory'), 'change', renderDashboard);
+
+        on($('prevMonthBtn'), 'click', function () {
+          calCursor.setMonth(calCursor.getMonth() - 1);
+          renderCalendar();
+        });
+        on($('nextMonthBtn'), 'click', function () {
+          calCursor.setMonth(calCursor.getMonth() + 1);
+          renderCalendar();
+        });
+        on($('todayMonthBtn'), 'click', function () {
+          calCursor = new Date();
+          selectedDate = todayISO();
+          renderCalendar();
+        });
+
+        on($('txDate'), 'change', function (e) {
+          if (e.target.value) {
+            selectedDate = e.target.value;
+            renderCalendar();
+          }
+        });
+
+        document.querySelectorAll('[data-status-opt]').forEach(function (btn) {
+          on(btn, 'click', function () { setFormStatus(btn.getAttribute('data-status-opt')); });
+        });
+
+        document.querySelectorAll('[data-chart-mode]').forEach(function (btn) {
+          on(btn, 'click', function () {
+            document.querySelectorAll('[data-chart-mode]').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            chartCatMode = btn.getAttribute('data-chart-mode') === 'in' ? 'in' : 'out';
+            renderCharts();
+          });
+        });
+
+        on($('txForm'), 'submit', function (e) {
+          e.preventDefault();
+          const amount = Number($('txAmount') ? $('txAmount').value : 0);
+          if (!amount || amount <= 0) {
+            showToast('Masukkan nominal lebih dari 0.');
+            return;
+          }
+          const dateVal = ($('txDate') && $('txDate').value) ? $('txDate').value : selectedDate;
+          const status = ($('txStatus') && $('txStatus').value === 'in') ? 'in' : 'out';
+          const category = $('txCategory') ? $('txCategory').value : 'Lain-lain';
+          const note = $('txNote') ? $('txNote').value.trim() : '';
+
+          pendingSaveTx = {
+            id: makeId(),
+            date: dateVal,
+            status: status,
+            category: category,
+            amount: Math.round(amount),
+            note: note,
+            createdAt: new Date().toISOString()
+          };
+          pendingSavePetty = null;
+
+          if ($('scDate')) $('scDate').textContent = formatDateID(pendingSaveTx.date);
+          if ($('scStatus')) $('scStatus').textContent = pendingSaveTx.status === 'in' ? 'In (Tambah Saldo)' : 'Out (Kurangi Saldo)';
+          if ($('scCategory')) $('scCategory').textContent = pendingSaveTx.category;
+          if ($('scAmount')) $('scAmount').textContent = formatRupiah(pendingSaveTx.amount);
+          if ($('scNote')) $('scNote').textContent = pendingSaveTx.note || '(Tanpa catatan)';
+          if ($('saveConfirmModal')) $('saveConfirmModal').classList.remove('hidden');
+        });
+
+        on($('saveCancelBtn'), 'click', function () {
+          pendingSaveTx = null;
+          pendingSavePetty = null;
+          if ($('saveConfirmModal')) $('saveConfirmModal').classList.add('hidden');
+        });
+
+        on($('saveConfirmYesBtn'), 'click', async function () {
+          if (pendingSaveTx) {
+            state.transactions.unshift(pendingSaveTx);
+            selectedDate = pendingSaveTx.date;
+            pendingSaveTx = null;
+            await saveState();
+            if ($('txAmount')) $('txAmount').value = '';
+            if ($('txNote')) $('txNote').value = '';
+            renderAll();
+            showToast('Transaksi berhasil disimpan.');
+          } else if (pendingSavePetty) {
+            if (!state.pettyCash || !Array.isArray(state.pettyCash.logs)) {
+              state.pettyCash = { note: '', logs: [] };
+            }
+            state.pettyCash.logs.unshift(pendingSavePetty);
+            pendingSavePetty = null;
+            await saveState();
+            if ($('pettyAmount')) $('pettyAmount').value = '';
+            if ($('pettyNote')) $('pettyNote').value = '';
+            renderPettyCash();
+            showToast('Log kas kecil berhasil disimpan.');
+          }
+          if ($('saveConfirmModal')) $('saveConfirmModal').classList.add('hidden');
+        });
+
+        document.querySelectorAll('[data-petty-type]').forEach(function (btn) {
+          on(btn, 'click', function () { setPettyType(btn.getAttribute('data-petty-type')); });
+        });
+
+        on($('pettyForm'), 'submit', function (e) {
+          e.preventDefault();
+          const amount = Number($('pettyAmount') ? $('pettyAmount').value : 0);
+          if (!amount || amount <= 0) {
+            showToast('Masukkan nominal lebih dari 0.');
+            return;
+          }
+          const dateVal = ($('pettyDate') && $('pettyDate').value) ? $('pettyDate').value : todayISO();
+          const statusVal = ($('pettyType') && $('pettyType').value === 'in') ? 'in' : 'out';
+          const purposeVal = $('pettyPurpose') ? $('pettyPurpose').value : 'Lain-lain';
+          const noteVal = $('pettyNote') ? $('pettyNote').value.trim() : '';
+
+          pendingSavePetty = {
+            id: makeId(),
+            date: dateVal,
+            status: statusVal,
+            purpose: purposeVal,
+            amount: Math.round(amount),
+            note: noteVal,
+            createdAt: new Date().toISOString()
+          };
+          pendingSaveTx = null;
+
+          if ($('scDate')) $('scDate').textContent = formatDateID(pendingSavePetty.date);
+          if ($('scStatus')) $('scStatus').textContent = pendingSavePetty.status === 'in' ? 'Kas Kecil: Top-Up / Masuk' : 'Kas Kecil: Pakai / Keluar';
+          if ($('scCategory')) $('scCategory').textContent = pendingSavePetty.purpose;
+          if ($('scAmount')) $('scAmount').textContent = formatRupiah(pendingSavePetty.amount);
+          if ($('scNote')) $('scNote').textContent = pendingSavePetty.note || '(Tanpa catatan)';
+          if ($('saveConfirmModal')) $('saveConfirmModal').classList.remove('hidden');
+        });
+
+        on($('pettyStickyNote'), 'input', function (e) {
+          if (!state.pettyCash) state.pettyCash = { note: '', logs: [] };
+          state.pettyCash.note = e.target.value;
+          saveState();
+        });
+
+        on($('savePettyNoteBtn'), 'click', async function () {
+          if (!state.pettyCash) state.pettyCash = { note: '', logs: [] };
+          if ($('pettyStickyNote')) state.pettyCash.note = $('pettyStickyNote').value;
+          await saveState();
+          showToast('Catatan kas kecil disimpan.');
+        });
+
+        on($('pettyFilterType'), 'change', renderPettyCash);
+        on($('cancelEditNoteBtn'), 'click', resetNoteForm);
+
+        on($('noteForm'), 'submit', async function (e) {
+          e.preventDefault();
+          const editId = $('editNoteId') ? $('editNoteId').value : '';
+          const title = $('noteTitle') ? $('noteTitle').value.trim() : '';
+          const body = $('noteBody') ? $('noteBody').value.trim() : '';
+          if (!title || !body) return;
+          const now = new Date().toISOString();
+
+          if (editId) {
+            const note = state.notes.find(function (n) { return n.id === editId; });
+            if (note) {
+              note.title = title;
+              note.body = body;
+              note.date = todayISO();
+              note.updatedAt = now;
+              showToast('Catatan berhasil diperbarui.');
+            }
+          } else {
+            state.notes.unshift({
+              id: makeId(),
+              title: title,
+              body: body,
+              date: todayISO(),
+              createdAt: now,
+              updatedAt: now
+            });
+            showToast('Catatan berhasil disimpan.');
+          }
+          await saveState();
+          resetNoteForm();
+          renderNotes();
+        });
+
+        on($('clearDeletedLogsBtn'), 'click', function () {
+          if (!state.deletedLogs.length) return;
+          pendingDeleteId = null;
+          pendingDeleteType = 'all_deleted_logs';
+          if ($('deleteConfirmText')) {
+            $('deleteConfirmText').textContent = 'Hapus permanen semua (' + state.deletedLogs.length + ') history log yang dihapus?';
+          }
+          if ($('deleteConfirmModal')) $('deleteConfirmModal').classList.remove('hidden');
+        });
+
+        on($('deleteCancelBtn'), 'click', function () {
+          pendingDeleteId = null;
+          pendingDeleteType = 'transaction';
+          if ($('deleteConfirmModal')) $('deleteConfirmModal').classList.add('hidden');
+        });
+
+        on($('deleteConfirmYesBtn'), 'click', async function () {
+          if (pendingDeleteType === 'all_deleted_logs') {
+            state.deletedLogs = [];
+            await saveState();
+            renderDeletedLogs();
+            showToast('Semua history log dihapus berhasil dibersihkan.');
+          } else if (pendingDeleteType === 'note' && pendingDeleteId) {
+            state.notes = state.notes.filter(function (n) { return n.id !== pendingDeleteId; });
+            await saveState();
+            renderNotes();
+            showToast('Catatan dihapus.');
+          } else if (pendingDeleteType === 'petty' && pendingDeleteId) {
+            if (state.pettyCash && Array.isArray(state.pettyCash.logs)) {
+              state.pettyCash.logs = state.pettyCash.logs.filter(function (item) { return item.id !== pendingDeleteId; });
+            }
+            await saveState();
+            renderPettyCash();
+            showToast('Log kas kecil dihapus.');
+          } else if (pendingDeleteId) {
+            const tx = state.transactions.find(function (t) { return t.id === pendingDeleteId; });
+            if (tx) {
+              state.deletedLogs.unshift({
+                id: tx.id,
+                date: tx.date,
+                status: tx.status,
+                category: tx.category,
+                amount: tx.amount,
+                note: tx.note,
+                createdAt: tx.createdAt,
+                deletedAt: new Date().toISOString()
+              });
+              state.transactions = state.transactions.filter(function (t) { return t.id !== pendingDeleteId; });
+              await saveState();
+              renderAll();
+              showToast('Transaksi dipindahkan ke History Log Dihapus.');
+            }
+          }
+          pendingDeleteId = null;
+          pendingDeleteType = 'transaction';
+          if ($('deleteConfirmModal')) $('deleteConfirmModal').classList.add('hidden');
+        });
+
+        on($('backupBtn'), 'click', function () {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'backup-me-keuangan-' + todayISO() + '.json';
+          a.click();
+          showToast('File backup JSON diunduh.');
+        });
+
+        on($('restoreInput'), 'change', function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async function () {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!parsed || !Array.isArray(parsed.transactions)) {
+                showToast('Format file JSON tidak valid.');
+                return;
+              }
+              state = normalizeState(parsed);
+              await saveState();
+              applySettings();
+              renderAll();
+              showToast('Data berhasil dipulihkan.');
+            } catch (err) {
+              showToast('Gagal membaca file JSON.');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+      }
+
+      async function init() {
+        try {
+          populateCategories();
+          bindEvents();
+          applySettings();
+          renderAll();
+          await loadState();
+          applySettings();
+          renderAll();
+        } catch (err) {
+          console.error('Initialization error:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+  <script id="export-pdf-script">
+    (function () {
+      document.addEventListener('DOMContentLoaded', function () {
+        var exportBtn = document.getElementById('exportPdfBtn');
+        if (!exportBtn) return;
+        exportBtn.addEventListener('click', function () {
+          window.print();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
