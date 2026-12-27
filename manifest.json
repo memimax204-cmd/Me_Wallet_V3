@@ -8,9 +8,10 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "icon.webp",
+      "src": "https://cdn-icons-png.flaticon.com/512/9553/9553230.png",
       "sizes": "512x512",
-      "type": "image/webp"
+      "type": "image/png"
     }
   ]
 }
+
