@@ -8,7 +8,7 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://icon.webp",
+      "src": "icon.webp",
       "sizes": "512x512",
       "type": "image/webp"
     }
